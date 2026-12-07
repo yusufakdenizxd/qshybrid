@@ -6,4 +6,6 @@ ShellRoot {
     Bar {}
     MainPanel {}
     CalendarPopup {}
+    ThemePopup {}
+    WallpaperPopup {}
 }

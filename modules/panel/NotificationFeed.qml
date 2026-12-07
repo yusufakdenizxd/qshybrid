@@ -51,10 +51,9 @@ ColumnLayout {
         Rectangle {
             required property var modelData
             Layout.fillWidth: true
-            implicitHeight: 40
-            color: Tokens.bg
-            border.color: Tokens.border
-            radius: Tokens.radius
+            implicitHeight: 36
+            color: Tokens.surfaceAlt
+            radius: Tokens.radius * 1.5
 
             Text {
                 anchors.fill: parent

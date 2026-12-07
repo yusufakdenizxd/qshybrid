@@ -61,6 +61,12 @@ Item {
         ShellState.notifications = []
     }
 
+    function setWallpaper(path) {
+        ShellState.wallpaperPath = "file://" + path
+        const safe = path.replace(/'/g, "'\\''")
+        exec("mkdir -p \"$HOME/.config/quickshell\" && printf '%s\\n' '" + safe + "' > \"$HOME/.config/quickshell/wallpaper\"")
+    }
+
     Process { id: runner }
 
     Process {

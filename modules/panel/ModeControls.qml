@@ -17,8 +17,7 @@ GridLayout {
         Layout.fillWidth: true
         implicitHeight: Tokens.touchTarget
         color: active ? Tokens.accent : Tokens.surfaceAlt
-        border.color: active ? Tokens.accent : Tokens.border
-        radius: Tokens.radius
+        radius: Tokens.radius * 1.5
 
         Text {
             anchors.centerIn: parent
@@ -35,19 +34,9 @@ GridLayout {
     }
 
     ModeBtn {
-        label: "Tablet"
-        active: ShellState.tabletMode
-        onTriggered: ModeWatcher.toggleTabletMode()
-    }
-    ModeBtn {
         label: "Rot Lock"
         active: ShellState.rotationLocked
         onTriggered: ShellState.rotationLocked = !ShellState.rotationLocked
-    }
-    ModeBtn {
-        label: "OSK"
-        active: ShellState.oskVisible
-        onTriggered: SystemService.toggleOsk()
     }
     ModeBtn {
         label: "Canvas"

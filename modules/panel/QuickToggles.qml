@@ -17,8 +17,8 @@ GridLayout {
         Layout.fillWidth: true
         implicitHeight: Tokens.touchTarget
         color: active ? Tokens.surfaceAlt : Tokens.bg
-        border.color: active ? Tokens.accent : Tokens.border
-        radius: Tokens.radius
+        border.color: active ? Tokens.accent : "transparent"
+        radius: Tokens.radius * 1.5
 
         Text {
             anchors.centerIn: parent
@@ -44,19 +44,13 @@ GridLayout {
         onTriggered: SystemService.toggleBt()
     }
     ToggleBtn {
-        label: ShellState.powerProfile
-        active: ShellState.powerProfile !== "power-saver"
-        onTriggered: SystemService.cyclePowerProfile()
-    }
-    ToggleBtn {
-        label: "DND"
-        active: ShellState.dnd
-        onTriggered: ShellState.dnd = !ShellState.dnd
-    }
-    ToggleBtn {
-        Layout.columnSpan: 2
         label: "Theme: " + Tokens.themeName
         active: true
-        onTriggered: Tokens.cycleTheme()
+        onTriggered: ShellState.themePopupOpen = true
+    }
+    ToggleBtn {
+        label: "Wallpaper"
+        active: ShellState.wallpaperPath !== ""
+        onTriggered: ShellState.wallpaperPopupOpen = true
     }
 }

@@ -34,26 +34,39 @@ ColumnLayout {
         Rectangle {
             id: track
             Layout.fillWidth: true
-            implicitHeight: Tokens.tabletMode ? 32 : 22
-            color: Tokens.bg
-            border.color: Tokens.border
-            radius: Tokens.radius
+            implicitHeight: Tokens.tabletMode ? 12 : 6
+            color: Tokens.surfaceAlt
+            radius: implicitHeight / 2
 
             Rectangle {
                 width: Math.max(0, Math.min(track.width, track.width * (value / 100)))
                 height: parent.height
                 color: Tokens.accent
-                radius: Tokens.radius
+                radius: height / 2
+            }
+
+            Rectangle {
+                x: Math.max(0, Math.min(track.width - width, track.width * (value / 100) - width / 2))
+                anchors.verticalCenter: parent.verticalCenter
+                width: Tokens.tabletMode ? 18 : 12
+                height: width
+                radius: width / 2
+                color: Tokens.fg
             }
 
             MouseArea {
                 anchors.fill: parent
+                anchors.topMargin: -8
+                anchors.bottomMargin: -8
                 function updateFromX(mx) {
-                    value = Math.max(0, Math.min(100, Math.round((mx / track.width) * 100)))
+                    const next = Math.max(0, Math.min(100, Math.round((mx / track.width) * 100)))
+                    if (next !== value) {
+                        value = next
+                        committed(value)
+                    }
                 }
                 onPressed: mouse => updateFromX(mouse.x)
                 onPositionChanged: mouse => { if (pressed) updateFromX(mouse.x) }
-                onReleased: committed(value)
             }
         }
     }
