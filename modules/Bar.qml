@@ -11,12 +11,6 @@ PanelWindow {
     implicitHeight: Tokens.barHeight
     color: Tokens.bg
 
-    Rectangle {
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: 1
-        color: Tokens.border
-    }
-
     Text {
         id: clockText
         anchors.centerIn: parent
@@ -78,7 +72,7 @@ PanelWindow {
             model: ShellState.workspaces
             Item {
                 required property var modelData
-                implicitWidth: Math.max(Tokens.touchTarget, wsText.implicitWidth + 10)
+                implicitWidth: Tokens.tabletMode ? Tokens.touchTarget : (wsText.implicitWidth + 8)
                 implicitHeight: Tokens.barHeight - 4
 
                 Text {
@@ -123,6 +117,20 @@ PanelWindow {
         RowLayout {
             visible: !Tokens.focusCanvas
             spacing: Tokens.gap * 2
+
+            Text {
+                text: "BRI " + ShellState.brightness + "%"
+                color: Tokens.fgMuted
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
+
+            Text {
+                text: "VOL " + ShellState.volume + "%"
+                color: ShellState.muted ? Tokens.danger : Tokens.fg
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
 
             Text {
                 text: "CPU " + ShellState.cpuPercent + "%"

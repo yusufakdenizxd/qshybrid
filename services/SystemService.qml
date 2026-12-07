@@ -132,5 +132,6 @@ Item {
     Component.onCompleted: {
         refreshBattery()
         refreshSysStats()
+        refreshPanelStats()
     }
 }
