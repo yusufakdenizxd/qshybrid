@@ -65,12 +65,13 @@ Item {
 
     Process {
         id: batProc
-        command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1; cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -n1"]
+        command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1; cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -n1; upower -i \"$(upower -e 2>/dev/null | grep -m1 BAT)\" 2>/dev/null | awk -F: '/time to empty|time to full/{gsub(/^[ \\t]+/, \"\", $2); print $2; exit}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 if (lines[0]) ShellState.batteryPercent = parseInt(lines[0]) || 0
                 ShellState.batteryCharging = (lines[1] || "").trim() === "Charging"
+                ShellState.batteryTimeLeft = (lines[2] || "").trim()
             }
         }
     }

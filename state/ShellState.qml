@@ -20,6 +20,7 @@ QtObject {
 
     property int batteryPercent: 0
     property bool batteryCharging: false
+    property string batteryTimeLeft: ""
     property int cpuPercent: 0
     property int ramPercent: 0
     property int brightness: 50

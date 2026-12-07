@@ -62,6 +62,36 @@ PanelWindow {
         }
     }
 
+    PanelWindow {
+        visible: batMouse.containsMouse
+        anchors { top: true; right: true }
+        margins.top: Tokens.barHeight + 4
+        margins.right: Tokens.gap * 2
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        color: "transparent"
+        implicitWidth: batTipText.implicitWidth + Tokens.gap * 3
+        implicitHeight: batTipText.implicitHeight + Tokens.gap * 2
+
+        Rectangle {
+            anchors.fill: parent
+            color: Tokens.surface
+            border.color: Tokens.border
+            radius: Tokens.radius
+
+            Text {
+                id: batTipText
+                anchors.centerIn: parent
+                text: ShellState.batteryTimeLeft
+                    ? ((ShellState.batteryCharging ? "Full in " : "Left: ") + ShellState.batteryTimeLeft)
+                    : (ShellState.batteryCharging ? "Charging" : "On battery")
+                color: Tokens.fg
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
+        }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Tokens.gap
@@ -154,10 +184,18 @@ PanelWindow {
             }
 
             Text {
+                id: batText
                 text: (ShellState.batteryCharging ? "+" : "") + "BAT " + ShellState.batteryPercent + "%"
                 color: ShellState.batteryPercent <= 15 ? Tokens.danger : Tokens.fg
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
+
+                MouseArea {
+                    id: batMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: SystemService.refreshBattery()
+                }
             }
         }
 
