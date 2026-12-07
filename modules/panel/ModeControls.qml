@@ -43,4 +43,13 @@ GridLayout {
         active: ShellState.focusCanvas
         onTriggered: ShellState.focusCanvas = !ShellState.focusCanvas
     }
+    ModeBtn {
+        Layout.columnSpan: 2
+        label: "Launcher"
+        active: ShellState.launcherOpen
+        onTriggered: {
+            ShellState.panelOpen = false
+            ShellState.launcherOpen = true
+        }
+    }
 }

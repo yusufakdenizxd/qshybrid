@@ -10,6 +10,7 @@ QtObject {
     property bool calendarOpen: false
     property bool themePopupOpen: false
     property bool wallpaperPopupOpen: false
+    property bool launcherOpen: false
     property bool oskVisible: false
 
     property var workspaces: [

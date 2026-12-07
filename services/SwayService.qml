@@ -38,7 +38,7 @@ Item {
     }
 
     function launchApp() {
-        exec("fuzzel")
+        ShellState.launcherOpen = !ShellState.launcherOpen
     }
 
     function setTransform(mode) {

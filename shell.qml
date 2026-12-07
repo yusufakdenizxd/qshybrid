@@ -8,4 +8,5 @@ ShellRoot {
     CalendarPopup {}
     ThemePopup {}
     WallpaperPopup {}
+    LauncherPopup {}
 }
