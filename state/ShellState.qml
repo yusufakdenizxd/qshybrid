@@ -7,6 +7,7 @@ QtObject {
     property bool rotationLocked: false
     property bool focusCanvas: false
     property bool panelOpen: false
+    property bool calendarOpen: false
     property bool oskVisible: false
 
     property var workspaces: [

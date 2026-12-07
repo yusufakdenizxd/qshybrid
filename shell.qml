@@ -5,4 +5,5 @@ ShellRoot {
     Background {}
     Bar {}
     MainPanel {}
+    CalendarPopup {}
 }

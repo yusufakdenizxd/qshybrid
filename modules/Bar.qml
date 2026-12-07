@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import "../state"
 import "../theme"
 import "../services"
@@ -30,6 +31,40 @@ PanelWindow {
             running: true
             repeat: true
             onTriggered: clockText.text = Tokens.focusCanvas ? "CANVAS" : Qt.formatTime(new Date(), "HH:mm")
+        }
+
+        MouseArea {
+            id: clockMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: ShellState.calendarOpen = !ShellState.calendarOpen
+        }
+    }
+
+    PanelWindow {
+        visible: clockMouse.containsMouse && !ShellState.calendarOpen
+        anchors { top: true }
+        margins.top: Tokens.barHeight + 4
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        color: "transparent"
+        implicitWidth: dateTipText.implicitWidth + Tokens.gap * 3
+        implicitHeight: dateTipText.implicitHeight + Tokens.gap * 2
+
+        Rectangle {
+            anchors.fill: parent
+            color: Tokens.surface
+            border.color: Tokens.border
+            radius: Tokens.radius
+
+            Text {
+                id: dateTipText
+                anchors.centerIn: parent
+                text: Qt.formatDate(new Date(), "ddd, MMM d yyyy")
+                color: Tokens.fg
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
         }
     }
 
