@@ -53,4 +53,10 @@ GridLayout {
         active: ShellState.dnd
         onTriggered: ShellState.dnd = !ShellState.dnd
     }
+    ToggleBtn {
+        Layout.columnSpan: 2
+        label: "Theme: " + Tokens.themeName
+        active: true
+        onTriggered: Tokens.cycleTheme()
+    }
 }
