@@ -1,0 +1,42 @@
+pragma Singleton
+import QtQuick
+import "../theme"
+
+QtObject {
+    property bool tabletMode: false
+    property bool rotationLocked: false
+    property bool focusCanvas: false
+    property bool panelOpen: false
+    property bool oskVisible: false
+
+    property var workspaces: [
+        { num: 1, name: "1", focused: true },
+        { num: 2, name: "2", focused: false }
+    ]
+    property string activeApp: ""
+    property string activeTitle: ""
+
+    property int batteryPercent: 0
+    property bool batteryCharging: false
+    property int brightness: 50
+    property int volume: 40
+    property bool muted: false
+    property bool wifiEnabled: true
+    property bool btEnabled: false
+    property string powerProfile: "balanced"
+    property bool dnd: false
+    property var notifications: []
+
+    property bool _savedRotationLock: false
+
+    onTabletModeChanged: Tokens.tabletMode = tabletMode
+    onFocusCanvasChanged: {
+        Tokens.focusCanvas = focusCanvas
+        if (focusCanvas) {
+            _savedRotationLock = rotationLocked
+            rotationLocked = true
+        } else {
+            rotationLocked = _savedRotationLock
+        }
+    }
+}

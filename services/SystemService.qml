@@ -1,0 +1,108 @@
+pragma Singleton
+import QtQuick
+import Quickshell.Io
+import "../state"
+
+Item {
+    id: root
+
+    function exec(cmd) {
+        runner.command = ["sh", "-c", cmd]
+        runner.running = true
+    }
+
+    function refreshBattery() { batProc.running = true }
+
+    function refreshPanelStats() {
+        volProc.running = true
+        briProc.running = true
+    }
+
+    function setBrightness(pct) {
+        const v = Math.max(5, Math.min(100, Math.round(pct)))
+        ShellState.brightness = v
+        exec("brightnessctl set " + v + "%")
+    }
+
+    function setVolume(pct) {
+        const v = Math.max(0, Math.min(100, Math.round(pct)))
+        ShellState.volume = v
+        exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (v / 100).toFixed(2))
+    }
+
+    function toggleWifi() {
+        ShellState.wifiEnabled = !ShellState.wifiEnabled
+        exec("nmcli radio wifi " + (ShellState.wifiEnabled ? "on" : "off"))
+    }
+
+    function toggleBt() {
+        ShellState.btEnabled = !ShellState.btEnabled
+        exec("bluetoothctl power " + (ShellState.btEnabled ? "on" : "off"))
+    }
+
+    function cyclePowerProfile() {
+        const order = ["power-saver", "balanced", "performance"]
+        const next = order[(order.indexOf(ShellState.powerProfile) + 1) % order.length]
+        ShellState.powerProfile = next
+        exec("powerprofilesctl set " + next)
+    }
+
+    function toggleOsk() {
+        ShellState.oskVisible = !ShellState.oskVisible
+        if (ShellState.oskVisible) {
+            exec("pkill -x wvkbd-mobintl || wvkbd-mobintl -L 260 &")
+        } else {
+            exec("pkill -x wvkbd-mobintl")
+        }
+    }
+
+    function clearNotifications() {
+        ShellState.notifications = []
+    }
+
+    Process { id: runner }
+
+    Process {
+        id: batProc
+        command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1; cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -n1"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n")
+                if (lines[0]) ShellState.batteryPercent = parseInt(lines[0]) || 0
+                ShellState.batteryCharging = (lines[1] || "").trim() === "Charging"
+            }
+        }
+    }
+
+    Process {
+        id: volProc
+        command: ["sh", "-c", "wpctl get-volume @DEFAULT_AUDIO_SINK@"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = text.match(/([0-9.]+)/)
+                if (m) ShellState.volume = Math.round(parseFloat(m[1]) * 100)
+                ShellState.muted = text.indexOf("[MUTED]") !== -1
+            }
+        }
+    }
+
+    Process {
+        id: briProc
+        command: ["sh", "-c", "brightnessctl -m | cut -d, -f4 | tr -d '%'"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = parseInt(text.trim())
+                if (!isNaN(v)) ShellState.brightness = v
+            }
+        }
+    }
+
+    Timer {
+        interval: 45000
+        running: true
+        repeat: true
+        onTriggered: root.refreshBattery()
+    }
+
+    Component.onCompleted: refreshBattery()
+}
