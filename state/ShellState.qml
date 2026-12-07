@@ -15,6 +15,7 @@ QtObject {
     ]
     property string activeApp: ""
     property string activeTitle: ""
+    property string wallpaperPath: ""
 
     property int batteryPercent: 0
     property bool batteryCharging: false
