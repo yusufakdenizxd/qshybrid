@@ -12,6 +12,7 @@ Item {
     }
 
     function refreshBattery() { batProc.running = true }
+    function refreshSysStats() { sysProc.running = true }
 
     function refreshPanelStats() {
         volProc.running = true
@@ -97,6 +98,30 @@ Item {
         }
     }
 
+    Process {
+        id: sysProc
+        command: ["sh", "-c", "awk '/^cpu /{u=$2+$4; t=$2+$4+$5; if(t>0) printf \"%d\\n\", u*100/t}' /proc/stat; awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf \"%d\\n\", (t-a)*100/t}' /proc/meminfo; nmcli -t -f WIFI g 2>/dev/null || echo unknown"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n")
+                const cpu = parseInt(lines[0])
+                const ram = parseInt(lines[1])
+                if (!isNaN(cpu)) ShellState.cpuPercent = cpu
+                if (!isNaN(ram)) ShellState.ramPercent = ram
+                if (lines[2] === "enabled" || lines[2] === "disabled") {
+                    ShellState.wifiEnabled = (lines[2] === "enabled")
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 5000
+        running: true
+        repeat: true
+        onTriggered: root.refreshSysStats()
+    }
+
     Timer {
         interval: 45000
         running: true
@@ -104,5 +129,8 @@ Item {
         onTriggered: root.refreshBattery()
     }
 
-    Component.onCompleted: refreshBattery()
+    Component.onCompleted: {
+        refreshBattery()
+        refreshSysStats()
+    }
 }

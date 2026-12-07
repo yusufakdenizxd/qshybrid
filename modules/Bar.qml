@@ -16,6 +16,23 @@ PanelWindow {
         color: Tokens.border
     }
 
+    Text {
+        id: clockText
+        anchors.centerIn: parent
+        text: Tokens.focusCanvas ? "CANVAS" : Qt.formatTime(new Date(), "HH:mm")
+        color: Tokens.focusCanvas ? Tokens.warn : Tokens.fg
+        font.family: Tokens.fontFamily
+        font.pixelSize: Tokens.fontSize
+        font.bold: true
+
+        Timer {
+            interval: 30000
+            running: true
+            repeat: true
+            onTriggered: clockText.text = Tokens.focusCanvas ? "CANVAS" : Qt.formatTime(new Date(), "HH:mm")
+        }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Tokens.gap
@@ -24,19 +41,16 @@ PanelWindow {
 
         Repeater {
             model: ShellState.workspaces
-            Rectangle {
+            Item {
                 required property var modelData
-                implicitWidth: Math.max(Tokens.touchTarget, wsText.implicitWidth + 14)
+                implicitWidth: Math.max(Tokens.touchTarget, wsText.implicitWidth + 10)
                 implicitHeight: Tokens.barHeight - 4
-                color: modelData.focused ? Tokens.accent : Tokens.surface
-                border.color: modelData.focused ? Tokens.accent : Tokens.border
-                radius: Tokens.radius
 
                 Text {
                     id: wsText
                     anchors.centerIn: parent
                     text: modelData.name
-                    color: modelData.focused ? Tokens.bg : Tokens.fg
+                    color: modelData.focused ? Tokens.accent : Tokens.fgMuted
                     font.family: Tokens.fontFamily
                     font.pixelSize: Tokens.fontSize
                     font.bold: modelData.focused
@@ -48,17 +62,7 @@ PanelWindow {
             }
         }
 
-        Text {
-            Layout.fillWidth: true
-            elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter
-            text: Tokens.focusCanvas
-                ? "CANVAS"
-                : (ShellState.activeTitle || ShellState.activeApp)
-            color: Tokens.focusCanvas ? Tokens.warn : Tokens.fgMuted
-            font.family: Tokens.fontFamily
-            font.pixelSize: Tokens.fontSize
-        }
+        Item { Layout.fillWidth: true }
 
         Rectangle {
             visible: Tokens.focusCanvas
@@ -81,27 +85,36 @@ PanelWindow {
             }
         }
 
-        Text {
+        RowLayout {
             visible: !Tokens.focusCanvas
-            text: (ShellState.batteryCharging ? "+" : "") + ShellState.batteryPercent + "%"
-            color: ShellState.batteryPercent <= 15 ? Tokens.danger : Tokens.fg
-            font.family: Tokens.fontFamily
-            font.pixelSize: Tokens.fontSize
-        }
+            spacing: Tokens.gap * 2
 
-        Text {
-            id: clockText
-            visible: !Tokens.focusCanvas
-            text: Qt.formatTime(new Date(), "HH:mm")
-            color: Tokens.fg
-            font.family: Tokens.fontFamily
-            font.pixelSize: Tokens.fontSize
+            Text {
+                text: "CPU " + ShellState.cpuPercent + "%"
+                color: Tokens.fgMuted
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
 
-            Timer {
-                interval: 30000
-                running: clockText.visible
-                repeat: true
-                onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
+            Text {
+                text: "RAM " + ShellState.ramPercent + "%"
+                color: Tokens.fgMuted
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
+
+            Text {
+                text: ShellState.wifiEnabled ? "WiFi" : "No WiFi"
+                color: ShellState.wifiEnabled ? Tokens.fg : Tokens.fgMuted
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
+            }
+
+            Text {
+                text: (ShellState.batteryCharging ? "+" : "") + "BAT " + ShellState.batteryPercent + "%"
+                color: ShellState.batteryPercent <= 15 ? Tokens.danger : Tokens.fg
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize
             }
         }
 
@@ -130,5 +143,8 @@ PanelWindow {
         }
     }
 
-    Component.onCompleted: SwayService.refresh()
+    Component.onCompleted: {
+        SwayService.refresh()
+        SystemService.refreshSysStats()
+    }
 }

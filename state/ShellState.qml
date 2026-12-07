@@ -19,6 +19,8 @@ QtObject {
 
     property int batteryPercent: 0
     property bool batteryCharging: false
+    property int cpuPercent: 0
+    property int ramPercent: 0
     property int brightness: 50
     property int volume: 40
     property bool muted: false

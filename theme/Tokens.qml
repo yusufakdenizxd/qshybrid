@@ -66,6 +66,6 @@ QtObject {
     readonly property int touchTarget: tabletMode ? 44 : 28
     readonly property int drawerWidth: tabletMode ? 480 : 380
     readonly property int gap: tabletMode ? 10 : 6
-    readonly property int fontSize: tabletMode ? 14 : 12
+    readonly property int fontSize: tabletMode ? 16 : 14
     readonly property int radius: 4
 }
