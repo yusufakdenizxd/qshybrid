@@ -11,6 +11,8 @@ QtObject {
     property bool themePopupOpen: false
     property bool wallpaperPopupOpen: false
     property bool launcherOpen: false
+    property bool wifiPopupOpen: false
+    property bool btPopupOpen: false
     property bool oskVisible: false
 
     property var workspaces: [

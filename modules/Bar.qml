@@ -7,6 +7,9 @@ import "../theme"
 import "../services"
 
 PanelWindow {
+    id: barRoot
+    property string rightTip: ""
+
     anchors { top: true; left: true; right: true }
     implicitHeight: Tokens.barHeight
     color: Tokens.bg
@@ -63,7 +66,7 @@ PanelWindow {
     }
 
     PanelWindow {
-        visible: batMouse.containsMouse
+        visible: barRoot.rightTip !== "" || batMouse.containsMouse
         anchors { top: true; right: true }
         margins.top: Tokens.barHeight + 4
         margins.right: Tokens.gap * 2
@@ -82,9 +85,11 @@ PanelWindow {
             Text {
                 id: batTipText
                 anchors.centerIn: parent
-                text: ShellState.batteryTimeLeft
-                    ? ((ShellState.batteryCharging ? "Full in " : "Left: ") + ShellState.batteryTimeLeft)
-                    : (ShellState.batteryCharging ? "Charging" : "On battery")
+                text: batMouse.containsMouse
+                    ? (ShellState.batteryTimeLeft
+                        ? ((ShellState.batteryCharging ? "Full in " : "Left: ") + ShellState.batteryTimeLeft)
+                        : (ShellState.batteryCharging ? "Charging" : "On battery"))
+                    : barRoot.rightTip
                 color: Tokens.fg
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
@@ -149,43 +154,101 @@ PanelWindow {
             spacing: Tokens.gap * 2
 
             Text {
-                text: "BRI " + ShellState.brightness + "%"
+                text: "󰃠 " + ShellState.brightness + "%"
                 color: Tokens.fgMuted
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = "Brightness: " + ShellState.brightness + "%"
+                    onExited: barRoot.rightTip = ""
+                }
             }
 
             Text {
-                text: "VOL " + ShellState.volume + "%"
+                text: (ShellState.muted ? "󰖁 " : "󰕾 ") + ShellState.volume + "%"
                 color: ShellState.muted ? Tokens.danger : Tokens.fg
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = ShellState.muted ? "Volume: Muted (click to unmute)" : ("Volume: " + ShellState.volume + "% (click to mute)")
+                    onExited: barRoot.rightTip = ""
+                    onClicked: SystemService.toggleMute()
+                }
             }
 
             Text {
-                text: "CPU " + ShellState.cpuPercent + "%"
+                text: " " + ShellState.cpuPercent + "%"
                 color: Tokens.fgMuted
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = "CPU Usage: " + ShellState.cpuPercent + "%"
+                    onExited: barRoot.rightTip = ""
+                }
             }
 
             Text {
-                text: "RAM " + ShellState.ramPercent + "%"
+                text: " " + ShellState.ramPercent + "%"
                 color: Tokens.fgMuted
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = "RAM Usage: " + ShellState.ramPercent + "%"
+                    onExited: barRoot.rightTip = ""
+                }
             }
 
             Text {
-                text: ShellState.wifiEnabled ? "WiFi" : "No WiFi"
+                text: ShellState.wifiEnabled ? "󰤨" : "󰤭"
                 color: ShellState.wifiEnabled ? Tokens.fg : Tokens.fgMuted
                 font.family: Tokens.fontFamily
-                font.pixelSize: Tokens.fontSize
+                font.pixelSize: Tokens.fontSize + 1
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = ShellState.wifiEnabled ? "Wi-Fi: Connected (click for networks)" : "Wi-Fi: Off (click for networks)"
+                    onExited: barRoot.rightTip = ""
+                    onClicked: {
+                        barRoot.rightTip = ""
+                        ShellState.wifiPopupOpen = !ShellState.wifiPopupOpen
+                    }
+                }
+            }
+
+            Text {
+                text: ShellState.btEnabled ? "󰂯" : "󰂲"
+                color: ShellState.btEnabled ? Tokens.fg : Tokens.fgMuted
+                font.family: Tokens.fontFamily
+                font.pixelSize: Tokens.fontSize + 1
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: barRoot.rightTip = ShellState.btEnabled ? "Bluetooth: On (click for devices)" : "Bluetooth: Off (click for devices)"
+                    onExited: barRoot.rightTip = ""
+                    onClicked: {
+                        barRoot.rightTip = ""
+                        ShellState.btPopupOpen = !ShellState.btPopupOpen
+                    }
+                }
             }
 
             Text {
                 id: batText
-                text: (ShellState.batteryCharging ? "+" : "") + "BAT " + ShellState.batteryPercent + "%"
+                text: (ShellState.batteryCharging ? "󰂄 " : "󰁹 ") + ShellState.batteryPercent + "%"
                 color: ShellState.batteryPercent <= 15 ? Tokens.danger : Tokens.fg
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
@@ -199,24 +262,25 @@ PanelWindow {
             }
         }
 
-        Rectangle {
-            implicitWidth: Math.max(Tokens.touchTarget, 54)
+        Item {
+            implicitWidth: Tokens.touchTarget
             implicitHeight: Tokens.barHeight - 4
-            color: ShellState.panelOpen ? Tokens.accent : Tokens.surface
-            border.color: Tokens.border
-            radius: Tokens.radius
 
             Text {
                 anchors.centerIn: parent
-                text: ShellState.tabletMode ? "T·≡" : "≡"
-                color: ShellState.panelOpen ? Tokens.bg : Tokens.fg
+                text: "󰍜"
+                color: ShellState.panelOpen ? Tokens.accent : Tokens.fg
                 font.family: Tokens.fontFamily
-                font.pixelSize: Tokens.fontSize
-                font.bold: true
+                font.pixelSize: Tokens.fontSize + 2
+                font.bold: ShellState.panelOpen
             }
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
+                onEntered: barRoot.rightTip = "Control Center"
+                onExited: barRoot.rightTip = ""
                 onClicked: {
+                    barRoot.rightTip = ""
                     ShellState.panelOpen = !ShellState.panelOpen
                     if (ShellState.panelOpen) SystemService.refreshPanelStats()
                 }

@@ -31,6 +31,11 @@ Item {
         exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (v / 100).toFixed(2))
     }
 
+    function toggleMute() {
+        ShellState.muted = !ShellState.muted
+        exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+    }
+
     function toggleWifi() {
         ShellState.wifiEnabled = !ShellState.wifiEnabled
         exec("nmcli radio wifi " + (ShellState.wifiEnabled ? "on" : "off"))
@@ -107,7 +112,7 @@ Item {
 
     Process {
         id: sysProc
-        command: ["sh", "-c", "awk '/^cpu /{u=$2+$4; t=$2+$4+$5; if(t>0) printf \"%d\\n\", u*100/t}' /proc/stat; awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf \"%d\\n\", (t-a)*100/t}' /proc/meminfo; nmcli -t -f WIFI g 2>/dev/null || echo unknown"]
+        command: ["sh", "-c", "awk '/^cpu /{u=$2+$4; t=$2+$4+$5; if(t>0) printf \"%d\\n\", u*100/t}' /proc/stat; awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf \"%d\\n\", (t-a)*100/t}' /proc/meminfo; nmcli -t -f WIFI g 2>/dev/null || echo unknown; bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2; exit}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
@@ -117,6 +122,9 @@ Item {
                 if (!isNaN(ram)) ShellState.ramPercent = ram
                 if (lines[2] === "enabled" || lines[2] === "disabled") {
                     ShellState.wifiEnabled = (lines[2] === "enabled")
+                }
+                if (lines[3] === "yes" || lines[3] === "no") {
+                    ShellState.btEnabled = (lines[3] === "yes")
                 }
             }
         }

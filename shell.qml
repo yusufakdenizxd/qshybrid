@@ -9,4 +9,6 @@ ShellRoot {
     ThemePopup {}
     WallpaperPopup {}
     LauncherPopup {}
+    WifiPopup {}
+    BluetoothPopup {}
 }
