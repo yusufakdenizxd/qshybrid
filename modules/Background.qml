@@ -16,7 +16,7 @@ PanelWindow {
 
     FileView {
         id: wallpaperFile
-        path: Quickshell.env("HOME") + "/.config/quickshell/wallpaper"
+        path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/qshybrid/wallpaper"
         watchChanges: true
 
         function syncPath() {

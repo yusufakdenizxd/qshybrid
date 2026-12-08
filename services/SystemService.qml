@@ -64,7 +64,7 @@ Item {
     function setWallpaper(path) {
         ShellState.wallpaperPath = "file://" + path
         const safe = path.replace(/'/g, "'\\''")
-        exec("mkdir -p \"$HOME/.config/quickshell\" && printf '%s\\n' '" + safe + "' > \"$HOME/.config/quickshell/wallpaper\"")
+        exec("STATE=\"${XDG_STATE_HOME:-$HOME/.local/state}/qshybrid\"; mkdir -p \"$STATE\" && printf '%s\\n' '" + safe + "' > \"$STATE/wallpaper\"")
     }
 
     Process { id: runner }
