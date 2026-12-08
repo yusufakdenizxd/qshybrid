@@ -49,11 +49,22 @@ Item {
     }
 
     function exec(cmd) {
+        console.log("[SwayService.exec]", cmd)
         runner.command = ["sh", "-c", cmd]
         runner.running = true
     }
 
-    Process { id: runner }
+    Process {
+        id: runner
+        stderr: SplitParser {
+            onRead: data => console.warn("[SwayService.stderr]", data)
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.warn("[SwayService.exit]", exitCode, exitStatus)
+            }
+        }
+    }
 
     Process {
         id: wsProc

@@ -32,6 +32,7 @@ SearchSelectPopup {
             "/^\\[/ { in_entry=0; next } " +
             "in_entry && /^NoDisplay=true/ { nodisp=1 } " +
             "in_entry && /^Hidden=true/ { nodisp=1 } " +
+            "in_entry && /^Terminal=true/ { nodisp=1 } " +
             "in_entry && /^Name=/ && name==\"\" { sub(/^Name=/, \"\"); name=$0 } " +
             "in_entry && /^Exec=/ && exec==\"\" { sub(/^Exec=/, \"\"); gsub(/ %[fFuUdDnNickvm]/, \"\"); exec=$0 } " +
             "END { if (name != \"\" && exec != \"\" && !nodisp) print name \"\\t\" exec }' \"$f\"; " +
