@@ -144,6 +144,21 @@ Item {
         onTriggered: root.refreshBattery()
     }
 
+    IpcHandler {
+        target: "brightness"
+        function up() { root.setBrightness(ShellState.brightness + 5) }
+        function down() { root.setBrightness(ShellState.brightness - 5) }
+        function set(pct: int) { root.setBrightness(pct) }
+    }
+
+    IpcHandler {
+        target: "volume"
+        function up() { root.setVolume(ShellState.volume + 5) }
+        function down() { root.setVolume(ShellState.volume - 5) }
+        function set(pct: int) { root.setVolume(pct) }
+        function mute() { root.toggleMute() }
+    }
+
     Component.onCompleted: {
         refreshBattery()
         refreshSysStats()
