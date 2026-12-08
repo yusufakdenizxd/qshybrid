@@ -7,16 +7,16 @@ SearchSelectPopup {
     id: root
 
     property var apps: []
+    property bool appsLoaded: false
 
-    open: ShellState.launcherOpen
+    open: ShellState.launcherOpen && appsLoaded
     title: "Apps"
     searchPlaceholder: "Launch app..."
     emptyText: "No apps found"
     items: apps
 
-    onOpenChanged: {
-        if (open && apps.length === 0) scanApps()
-    }
+    Component.onCompleted: scanApps()
+
     onSelected: value => SwayService.exec(value)
     onClosed: ShellState.launcherOpen = false
 
@@ -35,7 +35,10 @@ SearchSelectPopup {
             "in_entry && /^Terminal=true/ { nodisp=1 } " +
             "in_entry && /^Name=/ && name==\"\" { sub(/^Name=/, \"\"); name=$0 } " +
             "in_entry && /^Exec=/ && exec==\"\" { sub(/^Exec=/, \"\"); gsub(/ %[fFuUdDnNickvm]/, \"\"); exec=$0 } " +
-            "END { if (name != \"\" && exec != \"\" && !nodisp) print name \"\\t\" exec }' \"$f\"; " +
+            "in_entry && /^Icon=/ && icon==\"\" { sub(/^Icon=/, \"\"); icon=$0 } " +
+            "in_entry && /^Comment=/ && desc==\"\" { sub(/^Comment=/, \"\"); desc=$0 } " +
+            "in_entry && /^GenericName=/ && gname==\"\" { sub(/^GenericName=/, \"\"); gname=$0 } " +
+            "END { if (name != \"\" && exec != \"\" && !nodisp) print name \"\\t\" exec \"\\t\" icon \"\\t\" (desc != \"\" ? desc : gname) }' \"$f\"; " +
             "done | LC_ALL=C sort -fu"
         scanProc.command = ["sh", "-c", script]
         scanProc.running = true
@@ -54,12 +57,15 @@ SearchSelectPopup {
             onStreamFinished: {
                 const lines = text.trim().split("\n").filter(l => l.indexOf("\t") !== -1)
                 root.apps = lines.map(l => {
-                    const idx = l.indexOf("\t")
+                    const parts = l.split("\t")
                     return {
-                        label: l.slice(0, idx),
-                        value: l.slice(idx + 1)
+                        label: parts[0],
+                        value: parts[1],
+                        icon: parts[2] || "",
+                        description: parts[3] || ""
                     }
                 })
+                root.appsLoaded = true
             }
         }
     }

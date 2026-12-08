@@ -15,6 +15,7 @@ QtObject {
             fg: "#ebdbb2",
             fgMuted: "#a89984",
             accent: "#d79921",
+            hoverBg: "#b8bb26",
             warn: "#fabd2f",
             danger: "#fb4934"
         },
@@ -26,6 +27,7 @@ QtObject {
             fg: "#e0def4",
             fgMuted: "#908caa",
             accent: "#c4a7e7",
+            hoverBg: "#9ccfd8",
             warn: "#f6c177",
             danger: "#eb6f92"
         },
@@ -37,6 +39,7 @@ QtObject {
             fg: "#c0caf5",
             fgMuted: "#565f89",
             accent: "#7aa2f7",
+            hoverBg: "#9ece6a",
             warn: "#e0af68",
             danger: "#f7768e"
         }
@@ -59,6 +62,7 @@ QtObject {
     property color fg: (themes[themeName] || themes.gruvbox).fg
     property color fgMuted: (themes[themeName] || themes.gruvbox).fgMuted
     property color accent: (themes[themeName] || themes.gruvbox).accent
+    property color hoverBg: (themes[themeName] || themes.gruvbox).hoverBg
     property color warn: (themes[themeName] || themes.gruvbox).warn
     property color danger: (themes[themeName] || themes.gruvbox).danger
 

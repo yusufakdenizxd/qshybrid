@@ -147,6 +147,14 @@ Item {
             return
         }
 
+        if (ev.change === "focus") {
+            ShellState.panelOpen = false
+            ShellState.calendarOpen = false
+            ShellState.themePopupOpen = false
+            ShellState.wallpaperPopupOpen = false
+            ShellState.launcherOpen = false
+        }
+
         if (ev.change === "focus" && ev.current && ShellState.workspaces.some(w => w.num === ev.current.num)) {
             ShellState.workspaces = ShellState.workspaces.map(w => ({
                 num: w.num,

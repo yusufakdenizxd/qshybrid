@@ -27,7 +27,10 @@ PanelWindow {
     readonly property var filteredItems: {
         const q = searchInput.text.trim().toLowerCase()
         if (!q) return items
-        return items.filter(it => it.label.toLowerCase().indexOf(q) !== -1)
+        return items.filter(it =>
+            it.label.toLowerCase().indexOf(q) !== -1 ||
+            (it.description && it.description.toLowerCase().indexOf(q) !== -1)
+        )
     }
 
     visible: open
@@ -51,7 +54,7 @@ PanelWindow {
 
     Timer {
         id: previewTimer
-        interval: 400
+        interval: 120
         repeat: false
         onTriggered: {
             if (root.open && root._hoveredValue !== null) {
@@ -68,8 +71,8 @@ PanelWindow {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 420
-        height: Math.min(420, contentCol.implicitHeight + Tokens.gap * 4)
+        width: 540
+        height: Math.min(560, contentCol.implicitHeight + Tokens.gap * 4)
         color: Tokens.surface
         border.color: Tokens.border
         radius: Tokens.radius * 2
@@ -86,14 +89,6 @@ PanelWindow {
             }
             spacing: Tokens.gap
 
-            Text {
-                text: root.title
-                color: Tokens.fg
-                font.family: Tokens.fontFamily
-                font.pixelSize: Tokens.fontSize + 1
-                font.bold: true
-            }
-
             ColumnLayout {
                 id: extraSlot
                 Layout.fillWidth: true
@@ -104,11 +99,14 @@ PanelWindow {
             TextField {
                 id: searchInput
                 Layout.fillWidth: true
+                implicitHeight: Math.max(Tokens.touchTarget + 8, 40)
+                leftPadding: Tokens.gap * 2
+                rightPadding: Tokens.gap * 2
                 placeholderText: root.searchPlaceholder
                 placeholderTextColor: Tokens.fgMuted
                 color: Tokens.fg
                 font.family: Tokens.fontFamily
-                font.pixelSize: Tokens.fontSize
+                font.pixelSize: Tokens.fontSize + 2
                 background: Rectangle {
                     color: Tokens.surfaceAlt
                     border.color: searchInput.activeFocus ? Tokens.accent : Tokens.border
@@ -168,10 +166,17 @@ PanelWindow {
             ListView {
                 id: listView
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(260, contentHeight)
+                Layout.preferredHeight: Math.min(400, contentHeight)
                 clip: true
                 spacing: 4
                 model: root.filteredItems
+                onCountChanged: {
+                    if (count > 0 && searchInput.text.trim().length > 0) {
+                        currentIndex = 0
+                    } else if (count === 0) {
+                        currentIndex = -1
+                    }
+                }
 
                 delegate: Rectangle {
                     required property var modelData
@@ -181,25 +186,55 @@ PanelWindow {
                     property bool hovered: (itemMouse.containsMouse || listView.currentIndex === index) && !selected
 
                     width: ListView.view.width
-                    height: Tokens.touchTarget
-                    color: selected ? Tokens.accent : Tokens.surfaceAlt
-                    border.color: previewed ? Tokens.accent : (hovered ? Tokens.border : "transparent")
-                    border.width: previewed ? 2 : (hovered ? 1 : 0)
+                    height: (modelData.description && modelData.description !== "") ? Math.max(Tokens.touchTarget, 54) : Math.max(Tokens.touchTarget, 42)
+                    color: selected ? Tokens.accent : (hovered ? Tokens.hoverBg : Tokens.surfaceAlt)
                     radius: Tokens.radius
 
-                    Text {
+                    RowLayout {
                         anchors {
                             fill: parent
                             leftMargin: Tokens.gap * 2
                             rightMargin: Tokens.gap * 2
                         }
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideMiddle
-                        text: modelData.label
-                        color: selected ? Tokens.bg : Tokens.fg
-                        font.family: Tokens.fontFamily
-                        font.pixelSize: Tokens.fontSize
-                        font.bold: selected
+                        spacing: Tokens.gap * 2
+
+                        Image {
+                            property string iconName: modelData.icon || ""
+                            visible: iconName !== "" && status === Image.Ready
+                            source: iconName !== "" ? (iconName.startsWith("/") ? ("file://" + iconName) : Quickshell.iconPath(iconName, true)) : ""
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 32
+                            sourceSize.width: 32
+                            sourceSize.height: 32
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            cache: true
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideMiddle
+                                text: modelData.label
+                                color: (selected || hovered) ? Tokens.bg : Tokens.fg
+                                font.family: Tokens.fontFamily
+                                font.pixelSize: Tokens.fontSize + 2
+                                font.bold: true
+                            }
+
+                            Text {
+                                visible: !!modelData.description && modelData.description !== ""
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: modelData.description || ""
+                                color: (selected || hovered) ? Tokens.bg : Tokens.fgMuted
+                                font.family: Tokens.fontFamily
+                                font.pixelSize: Tokens.fontSize - 1
+                            }
+                        }
                     }
 
                     MouseArea {
