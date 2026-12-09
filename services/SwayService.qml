@@ -33,8 +33,12 @@ Item {
         }
     }
 
-    function focusWorkspace(num) {
-        exec("swaymsg workspace number " + num)
+    function focusWorkspace(ws) {
+        if (typeof ws === "string") {
+            exec("swaymsg workspace \"" + ws.replace(/"/g, "\\\"") + "\"")
+        } else {
+            exec("swaymsg workspace number " + ws)
+        }
     }
 
     function launchApp() {

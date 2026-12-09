@@ -121,7 +121,7 @@ PanelWindow {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: SwayService.focusWorkspace(modelData.num)
+                    onClicked: SwayService.focusWorkspace(modelData.name)
                 }
             }
         }
