@@ -34,6 +34,11 @@ GridLayout {
     }
 
     ModeBtn {
+        label: "Tablet"
+        active: ShellState.tabletMode
+        onTriggered: ModeWatcher.toggleTabletMode()
+    }
+    ModeBtn {
         label: "Rot Lock"
         active: ShellState.rotationLocked
         onTriggered: ShellState.rotationLocked = !ShellState.rotationLocked
@@ -44,7 +49,6 @@ GridLayout {
         onTriggered: ShellState.focusCanvas = !ShellState.focusCanvas
     }
     ModeBtn {
-        Layout.columnSpan: 2
         label: "Launcher"
         active: ShellState.launcherOpen
         onTriggered: {

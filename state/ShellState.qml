@@ -13,6 +13,7 @@ QtObject {
     property bool launcherOpen: false
     property bool wifiPopupOpen: false
     property bool btPopupOpen: false
+    property bool screenshotOpen: false
     property bool oskVisible: false
 
     property var workspaces: [

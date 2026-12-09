@@ -4,6 +4,7 @@ import "./modules"
 ShellRoot {
     Background {}
     Bar {}
+    TabletLeftBar {}
     MainPanel {}
     CalendarPopup {}
     ThemePopup {}
@@ -11,4 +12,5 @@ ShellRoot {
     LauncherPopup {}
     WifiPopup {}
     BluetoothPopup {}
+    ScreenshotOverlay {}
 }

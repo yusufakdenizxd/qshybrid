@@ -7,6 +7,7 @@ Item {
     id: root
 
     function exec(cmd) {
+        console.log("[SystemService.exec]", cmd)
         runner.command = ["sh", "-c", cmd]
         runner.running = true
     }
@@ -72,7 +73,17 @@ Item {
         exec("STATE=\"${XDG_STATE_HOME:-$HOME/.local/state}/qshybrid\"; mkdir -p \"$STATE\" && printf '%s\\n' '" + safe + "' > \"$STATE/wallpaper\"")
     }
 
-    Process { id: runner }
+    Process {
+        id: runner
+        stderr: SplitParser {
+            onRead: data => console.warn("[SystemService.stderr]", data)
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.warn("[SystemService.exit]", exitCode, exitStatus)
+            }
+        }
+    }
 
     Process {
         id: batProc
