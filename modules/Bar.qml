@@ -107,7 +107,7 @@ PanelWindow {
             model: ShellState.workspaces
             Item {
                 required property var modelData
-                implicitWidth: Tokens.tabletMode ? Tokens.touchTarget : (wsText.implicitWidth + 8)
+                implicitWidth: wsText.implicitWidth + Math.round(8 * Tokens.barHeight / 28)
                 implicitHeight: Tokens.barHeight - 4
 
                 Text {
@@ -291,5 +291,6 @@ PanelWindow {
     Component.onCompleted: {
         SwayService.refresh()
         SystemService.refreshSysStats()
+        ModeWatcher.init()
     }
 }
