@@ -92,9 +92,8 @@ PanelWindow {
 
                     Repeater {
                         model: [
-                            { id: "lock", label: "Lock", cmd: "swaylock" },
-                            { id: "sleep", label: "Sleep", cmd: "systemctl suspend" },
-                            { id: "reboot", label: "Reboot", cmd: "systemctl reboot" }
+                            { id: "reboot", label: "Reboot", cmd: "systemctl reboot" },
+                            { id: "shutdown", label: "Shutdown", cmd: "systemctl poweroff" }
                         ]
                         Rectangle {
                             required property var modelData
@@ -117,7 +116,7 @@ PanelWindow {
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
-                                    if ((modelData.id === "sleep" || modelData.id === "reboot") && !armed) {
+                                    if (!armed) {
                                         pendingAction = modelData.id
                                     } else {
                                         pendingAction = ""
