@@ -7,6 +7,20 @@ import "../theme"
 import "../services"
 
 PanelWindow {
+    id: root
+    property bool moveMode: false
+
+    function stepWorkspace(delta) {
+        if (root.moveMode) {
+            const curWs = ShellState.workspaces.find(w => w.focused)
+            const curNum = curWs ? curWs.num : 1
+            const target = Math.max(1, curNum + delta)
+            SwayService.exec("swaymsg \"move container to workspace number " + target + "; workspace number " + target + "\"")
+        } else {
+            SwayService.exec("swaymsg workspace " + (delta < 0 ? "prev" : "next"))
+        }
+    }
+
     visible: ShellState.tabletMode
     anchors { left: true; top: true; bottom: true }
     WlrLayershell.layer: WlrLayer.Top
@@ -62,13 +76,19 @@ PanelWindow {
             }
 
             ToolBtn {
+                icon: "󰁁"
+                active: root.moveMode
+                onTriggered: root.moveMode = !root.moveMode
+            }
+
+            ToolBtn {
                 icon: "󰁍"
-                onTriggered: SwayService.exec("swaymsg workspace prev")
+                onTriggered: root.stepWorkspace(-1)
             }
 
             ToolBtn {
                 icon: "󰁔"
-                onTriggered: SwayService.exec("swaymsg workspace next")
+                onTriggered: root.stepWorkspace(1)
             }
 
             ToolBtn {
