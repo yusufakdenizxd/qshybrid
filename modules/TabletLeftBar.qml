@@ -34,17 +34,18 @@ PanelWindow {
 
             component ToolBtn: Rectangle {
                 property string icon: ""
+                property bool active: false
                 signal triggered()
 
                 Layout.fillWidth: true
                 implicitHeight: Tokens.touchTarget * 2
-                color: btnMouse.pressed ? Tokens.accent : Tokens.surface
+                color: (btnMouse.pressed || active) ? Tokens.accent : Tokens.surface
                 radius: Tokens.radius * 1.5
 
                 Text {
                     anchors.centerIn: parent
                     text: parent.icon
-                    color: btnMouse.pressed ? Tokens.bg : Tokens.fg
+                    color: (btnMouse.pressed || parent.active) ? Tokens.bg : Tokens.fg
                     font.family: Tokens.fontFamily
                     font.pixelSize: Tokens.fontSize + 6
                 }
@@ -88,6 +89,12 @@ PanelWindow {
             ToolBtn {
                 icon: "󰎞"
                 onTriggered: SwayService.exec("swaymsg exec -- nu --config \"$HOME/.config/nushell/config.nu\" -c 'daily-note'")
+            }
+
+            ToolBtn {
+                icon: "󰌌"
+                active: ShellState.oskVisible
+                onTriggered: ShellState.oskVisible = !ShellState.oskVisible
             }
 
             Item { Layout.fillHeight: true }

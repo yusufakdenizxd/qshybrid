@@ -205,7 +205,7 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
-                    onEntered: barRoot.rightTip = "RAM Usage: " + ShellState.ramPercent + "%"
+                    onEntered: barRoot.rightTip = "RAM: " + ShellState.ramUsedMb + " / " + ShellState.ramTotalMb + " MB (" + ShellState.ramPercent + "%)"
                     onExited: barRoot.rightTip = ""
                 }
             }

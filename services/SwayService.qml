@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../state"
 
@@ -54,8 +55,7 @@ Item {
 
     function exec(cmd) {
         console.log("[SwayService.exec]", cmd)
-        runner.command = ["sh", "-c", cmd]
-        runner.running = true
+        Quickshell.execDetached(["sh", "-c", cmd])
     }
 
     Process {

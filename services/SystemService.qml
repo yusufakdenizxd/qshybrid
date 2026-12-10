@@ -123,14 +123,19 @@ Item {
 
     Process {
         id: sysProc
-        command: ["sh", "-c", "awk '/^cpu /{u=$2+$4; t=$2+$4+$5; if(t>0) printf \"%d\\n\", u*100/t}' /proc/stat; awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf \"%d\\n\", (t-a)*100/t}' /proc/meminfo; nmcli -t -f WIFI g 2>/dev/null || echo unknown; bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2; exit}'"]
+        command: ["sh", "-c", "awk '/^cpu /{u=$2+$4; t=$2+$4+$5; if(t>0) printf \"%d\\n\", u*100/t}' /proc/stat; awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf \"%d %d %d\\n\", (t-a)*100/t, (t-a)/1024, t/1024}' /proc/meminfo; nmcli -t -f WIFI g 2>/dev/null || echo unknown; bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2; exit}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 const cpu = parseInt(lines[0])
-                const ram = parseInt(lines[1])
                 if (!isNaN(cpu)) ShellState.cpuPercent = cpu
-                if (!isNaN(ram)) ShellState.ramPercent = ram
+                const ramParts = (lines[1] || "").trim().split(" ")
+                const ramPct = parseInt(ramParts[0])
+                const ramUsed = parseInt(ramParts[1])
+                const ramTotal = parseInt(ramParts[2])
+                if (!isNaN(ramPct)) ShellState.ramPercent = ramPct
+                if (!isNaN(ramUsed)) ShellState.ramUsedMb = ramUsed
+                if (!isNaN(ramTotal)) ShellState.ramTotalMb = ramTotal
                 if (lines[2] === "enabled" || lines[2] === "disabled") {
                     ShellState.wifiEnabled = (lines[2] === "enabled")
                 }

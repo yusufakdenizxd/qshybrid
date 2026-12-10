@@ -29,6 +29,8 @@ QtObject {
     property string batteryTimeLeft: ""
     property int cpuPercent: 0
     property int ramPercent: 0
+    property int ramUsedMb: 0
+    property int ramTotalMb: 0
     property int brightness: 50
     property int volume: 40
     property bool muted: false
