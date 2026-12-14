@@ -168,7 +168,7 @@ PanelWindow {
             }
 
             Text {
-                text: (ShellState.muted ? "󰖁 " : "󰕾 ") + ShellState.volume + "%"
+                text: ShellState.muted ? "󰖁 muted" : ("󰕾 " + ShellState.volume + "%")
                 color: ShellState.muted ? Tokens.danger : Tokens.fg
                 font.family: Tokens.fontFamily
                 font.pixelSize: Tokens.fontSize
